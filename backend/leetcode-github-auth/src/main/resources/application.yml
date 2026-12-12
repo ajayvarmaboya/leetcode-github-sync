@@ -3,9 +3,18 @@ spring:
     name: leetcode-github-auth
 
 server:
-  port: 8081
+  port: ${PORT:8081}
 
 github:
   client-id: ${GITHUB_CLIENT_ID}
   client-secret: ${GITHUB_CLIENT_SECRET}
-  redirect-uri: https://gkcdmgbaokonhogfpfankoknkjgonden.chromiumapp.org/
+  redirect-uri: ${GITHUB_REDIRECT_URI:https://gkcdmgbaokonhogfpfankoknkjgonden.chromiumapp.org/}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
