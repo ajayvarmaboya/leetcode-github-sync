@@ -1,4 +1,5 @@
 # LeetCode GitHub Sync
+[![Backend CI](https://github.com/ajayvarmaboya/leetcode-github-sync/actions/workflows/backend-ci.yml/badge.svg?branch=feature/gcp-cloud-deployment)](https://github.com/ajayvarmaboya/leetcode-github-sync/actions/workflows/backend-ci.yml)
 
 A Chrome Extension (Manifest V3) that detects accepted LeetCode submissions, extracts solution code and language information, and synchronizes solutions to a GitHub repository.
 
@@ -24,6 +25,51 @@ A Chrome Extension (Manifest V3) that detects accepted LeetCode submissions, ext
 - GitHub REST API (Contents API)
 - Spring Boot OAuth token-exchange backend
 - Maven
+
+
+## Continuous Integration
+
+[![Backend CI](https://github.com/ajayvarmaboya/leetcode-github-sync/actions/workflows/backend-ci.yml/badge.svg?branch=feature/gcp-cloud-deployment)](https://github.com/ajayvarmaboya/leetcode-github-sync/actions/workflows/backend-ci.yml)
+
+The Spring Boot backend uses GitHub Actions for
+automated build and verification.
+
+### CI Pipeline
+
+1. Checkout repository.
+2. Configure Java 21 using Eclipse Temurin.
+3. Restore Maven dependency cache.
+4. Execute Maven clean verify.
+5. Upload automated test reports.
+6. Build the multi-stage Docker image.
+7. Start an isolated application container.
+8. Execute container smoke tests.
+9. Collect diagnostic logs.
+10. Clean up the container.
+
+### Automated Testing
+
+- JUnit and Mockito unit testing.
+- MockMvc REST API testing.
+- MockRestServiceServer integration testing.
+- OAuth request and response validation.
+- Upstream HTTP error and timeout simulation.
+- Actuator health and endpoint restriction testing.
+- Automated Docker smoke checks.
+
+### Security Measures
+
+- Non-root Docker execution.
+- Externalized OAuth credentials.
+- Trusted redirect URI validation.
+- Centralized API exception handling.
+- HTTP connection and read timeouts.
+- Restricted Actuator endpoint exposure.
+- Dummy OAuth credentials in CI.
+
+Cloud deployment and production end-to-end
+verification are currently under development.
+
 
 ## Architecture
 
