@@ -71,9 +71,6 @@ class GitHubOAuthControllerTest {
         verify(githubOAuthService, times(1))
                 .exchangeCodeForToken(request);
     }
-    @Test
-        void shouldDemonstrateCiFailureDetection() {
-                assertEquals(10, 20);
-        }
+    
 
 }
