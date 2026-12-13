@@ -1,0 +1,128 @@
+
+name: Backend Continuous Integration
+
+on:
+  push:
+    branches:
+      - main
+      - feature/gcp-cloud-deployment
+    paths:
+      - 'backend/leetcode-github-auth/**'
+      - '.github/workflows/backend-ci.yml'
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'backend/leetcode-github-auth/**'
+      - '.github/workflows/backend-ci.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+
+    name: Build, Test and Verify Backend
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: backend/leetcode-github-auth
+
+    env:
+      GITHUB_CLIENT_ID: test-client
+      GITHUB_CLIENT_SECRET: test-secret
+
+    steps:
+
+      # Step 1: Checkout repository
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+
+      # Step 2: Configure Java 21
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/leetcode-github-auth/pom.xml
+
+
+      # Step 3: Prepare Maven Wrapper
+
+      - name: Prepare Maven Wrapper
+        run: |
+          sed -i 's/\r$//' mvnw
+          chmod +x mvnw
+          java -version
+          ./mvnw -version
+
+
+      # Step 4: Execute automated Java tests
+
+      - name: Run Maven verification
+        run: ./mvnw clean verify -B
+
+
+      # Step 5: Upload test reports
+
+      - name: Upload Maven test reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: backend-test-reports
+          path: backend/leetcode-github-auth/target/surefire-reports/
+          retention-days: 7
+          if-no-files-found: warn
+
+
+      # Step 6: Build Docker image
+
+      - name: Build Docker image
+        run: docker build -t leetcode-github-auth:ci .
+
+
+      # Step 7: Start application container
+
+      - name: Start application container
+        run: |
+          docker run -d \
+            --name leetcode-auth-ci \
+            -p 127.0.0.1:9090:8080 \
+            -e GITHUB_CLIENT_ID=test-client \
+            -e GITHUB_CLIENT_SECRET=test-secret \
+            leetcode-github-auth:ci
+
+
+      # Step 8: Execute container smoke tests
+
+      - name: Run container smoke tests
+        run: |
+          sed -i 's/\r$//' scripts/smoke-test.sh
+          bash scripts/smoke-test.sh http://localhost:9090
+
+
+      # Step 9: Collect Docker logs
+
+      - name: Display container logs
+        if: always()
+        run: docker logs leetcode-auth-ci || true
+
+
+      # Step 10: Clean up container
+
+      - name: Clean up Docker container
+        if: always()
+        run: docker rm -f leetcode-auth-ci || true
